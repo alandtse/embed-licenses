@@ -1,0 +1,2 @@
+Copyright (c) Example
+Semicolons; [brackets] @hash@ ${VAR} "quotes" stay.
