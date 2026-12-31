@@ -13,14 +13,16 @@ endfunction()
 #
 # All installed vcpkg packages are included; EXCLUDE those that don't end up in the target, such as test libraries.
 # BUNDLED lists submodules and vendored folders. A package or folder without a license stops the configure step.
+# OUTPUT is relative to the build folder and defaults to Docs/<target>/THIRD-PARTY-NOTICES.txt.
 function(target_embed_licenses target)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "OUTPUT" "BUNDLED;EXCLUDE")
     if(arg_UNPARSED_ARGUMENTS)
         message(FATAL_ERROR "target_embed_licenses: unknown arguments: ${arg_UNPARSED_ARGUMENTS}")
     endif()
     if(NOT arg_OUTPUT)
-        set(arg_OUTPUT "${CMAKE_BINARY_DIR}/THIRD-PARTY-NOTICES.txt")
+        set(arg_OUTPUT "Docs/${target}/THIRD-PARTY-NOTICES.txt")
     endif()
+    cmake_path(ABSOLUTE_PATH arg_OUTPUT BASE_DIRECTORY "${CMAKE_BINARY_DIR}" NORMALIZE)
     set(notices "")
 
     if(VCPKG_INSTALLED_DIR)

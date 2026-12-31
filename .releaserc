@@ -1,0 +1,93 @@
+{
+  "branches": [
+    "main"
+  ],
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@google/semantic-release-replace-plugin",
+      {
+        "replacements": [
+          {
+            "files": [
+              "CMakeLists.txt"
+            ],
+            "from": "project\\(EmbedLicenses VERSION [0-9.]+",
+            "to": "project(EmbedLicenses VERSION ${nextRelease.version}",
+            "results": [
+              {
+                "file": "CMakeLists.txt",
+                "hasChanged": true,
+                "numMatches": 1,
+                "numReplacements": 1
+              }
+            ],
+            "countMatches": true
+          },
+          {
+            "files": [
+              "packages/e/embed-licenses/xmake.lua"
+            ],
+            "from": "add_versions\\(\"[0-9.]+\"",
+            "to": "add_versions(\"${nextRelease.version}\"",
+            "results": [
+              {
+                "file": "packages/e/embed-licenses/xmake.lua",
+                "hasChanged": true,
+                "numMatches": 1,
+                "numReplacements": 1
+              }
+            ],
+            "countMatches": true
+          },
+          {
+            "files": [
+              "README.md"
+            ],
+            "from": "embed-licenses\\.git (GIT_TAG )?v[0-9]+\\.[0-9]+\\.[0-9]+",
+            "to": "embed-licenses.git $1v${nextRelease.version}",
+            "results": [
+              {
+                "file": "README.md",
+                "hasChanged": true,
+                "numMatches": 2,
+                "numReplacements": 2
+              }
+            ],
+            "countMatches": true
+          }
+        ]
+      }
+    ],
+    [
+      "@semantic-release/release-notes-generator",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "successComment": false,
+        "failComment": false,
+        "releasedLabels": false
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": [
+          "CMakeLists.txt",
+          "README.md",
+          "packages/e/embed-licenses/xmake.lua"
+        ],
+        "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
+      }
+    ]
+  ]
+}

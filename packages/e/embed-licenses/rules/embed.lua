@@ -1,10 +1,11 @@
--- Embeds the license notices of everything built into a target and writes them next to it for the download.
+-- Embeds the license notices of everything built into a target and writes them to a file for the download.
 --
 --   add_packages("embed-licenses")
 --   add_rules("@embed-licenses/embed", {bundled = {"lib/commonlibsse-ng"}, exclude = {"some-package"}})
 --
 -- The packages of the target and of its deps are included, with their own library dependencies. bundled lists
 -- submodules and vendored folders (patterns work). A package or folder without a license stops the build.
+-- output is relative to the target's folder and defaults to Docs/<target>/THIRD-PARTY-NOTICES.txt.
 --
 -- xmake packages rarely install their license text. The rule then downloads the package's pinned source once, using
 -- xmake's own checksum-verified download, and keeps the license files in xmake's global cache.
@@ -40,6 +41,25 @@ on_config("windows", function(target)
         return licenses
     end
 
+    -- A prebuilt archive has no license text, so switch the package back to its source URL.
+    local function use_source(package)
+        if not package:is_precompiled() then
+            return
+        end
+        if package.schemes_orderlist then
+            for _, scheme in ipairs(package:schemes_orderlist()) do
+                if not scheme:is_precompiled() then
+                    package:current_scheme_set(scheme)
+                    return
+                end
+            end
+        else
+            -- Older xmake forgets to reset the version list, which would keep the archive's checksum.
+            package:fallback_build()
+            package._VERSIONS_LIST = nil
+        end
+    end
+
     local function package_licenses(package)
         local installed = package:installdir({ readonly = true })
         local licenses = installed and find_licenses(installed) or {}
@@ -49,10 +69,7 @@ on_config("windows", function(target)
         local cache = path.join(global.cachedir(), "embed-licenses", package:name(), package:version_str())
         licenses = find_licenses(cache)
         if #licenses == 0 then
-            -- A prebuilt archive has no license text, so switch back to the source URL. xmake 3.0 forgets to reset
-            -- the version list, which would keep the archive's checksum.
-            package:fallback_build()
-            package._VERSIONS_LIST = nil
+            use_source(package)
             local work = os.tmpfile() .. ".dir"
             download(package, { outputdir = work })
             local source = path.join(work, "source")
@@ -131,7 +148,9 @@ on_config("windows", function(target)
     end
 
     local text = table.concat(notices):gsub("\r", "")
-    local output = path.absolute(path.join(target:targetdir(), "THIRD-PARTY-NOTICES.txt"))
+    local output = target:extraconf("rules", "@embed-licenses/embed", "output")
+        or path.join("Docs", target:name(), "THIRD-PARTY-NOTICES.txt")
+    output = path.absolute(output, path.absolute(target:targetdir()))
     if not os.isfile(output) or io.readfile(output, { encoding = "binary" }) ~= text then
         io.writefile(output, text, { encoding = "binary" })
     end

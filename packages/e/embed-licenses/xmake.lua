@@ -6,7 +6,7 @@ set_description("Embeds the license notices of a target's dependencies and reads
 set_license("0BSD")
 
 -- The files come from this repository itself, so there is nothing to download or verify. xmake keeps the installed
--- rule until the version changes: raise it with every release.
+-- rule until the version changes. The release workflow raises it.
 add_versions("0.1.0", "local")
 
 on_install("windows", function(package)
