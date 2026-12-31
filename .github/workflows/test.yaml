@@ -26,11 +26,13 @@ jobs:
 
   xmake:
     name: xmake ${{ matrix.xmake }}
-    runs-on: windows-2025
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        xmake: ["3.0.0", latest]
+        include:
+          - { xmake: "3.0.0", os: windows-2022 }
+          - { xmake: latest, os: windows-2025 }
     defaults:
       run:
         working-directory: tests/xmake

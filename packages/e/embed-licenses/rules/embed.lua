@@ -54,7 +54,7 @@ on_config("windows", function(target)
                 end
             end
         else
-            -- xmake 3.0 forgets to reset the version list, which would keep the archive's checksum.
+            -- Older xmake forgets to reset the version list, which would keep the archive's checksum.
             package:fallback_build()
             package._VERSIONS_LIST = nil
         end
