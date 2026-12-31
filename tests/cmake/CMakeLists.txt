@@ -19,7 +19,7 @@ else()
 endif()
 
 add_test(NAME embedded COMMAND reader "${CMAKE_BINARY_DIR}/Docs/reader/THIRD-PARTY-NOTICES.txt"
-    "fake 1.2.3 (MIT)" "good: COPYING.txt" "good: LICENSE-other.txt")
+    "fake 1.2.3 (MIT)" "good: COPYING.txt" "good: LICENSE-other.txt" "good-copyright: COPYRIGHT")
 foreach(missing folder package)
     add_test(NAME missing-${missing} COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_SOURCE_DIR}"
         -B "${CMAKE_BINARY_DIR}/missing-${missing}" -G "${CMAKE_GENERATOR}" -DMISSING=${missing})
