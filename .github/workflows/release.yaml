@@ -1,0 +1,45 @@
+# semantic-release picks the next version from the Conventional Commits since the last tag, writes it to CMakeLists.txt,
+# the xmake package and the README, tags that commit and creates the GitHub release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yaml
+
+  release:
+    name: Semantic Release
+    needs: test
+    if: github.repository_owner == 'alandtse'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: cycjimmy/semantic-release-action@v8
+        with:
+          semantic_version: 24.2.6
+          extra_plugins: |
+            @semantic-release/git
+            @google/semantic-release-replace-plugin
+            conventional-changelog-conventionalcommits@8
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

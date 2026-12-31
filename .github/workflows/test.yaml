@@ -1,0 +1,47 @@
+name: Test
+
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cmake:
+    name: CMake
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: |
+          cmake -S tests/cmake -B build/cmake
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build/cmake --config Release
+
+      - name: Test
+        run: ctest --test-dir build/cmake -C Release --output-on-failure
+
+  xmake:
+    name: xmake
+    runs-on: windows-2025
+    defaults:
+      run:
+        working-directory: tests/xmake
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Build
+        run: |
+          xmake f -y -p windows -a x64
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          xmake -y
+
+      - name: Test
+        run: xmake test -v
