@@ -41,6 +41,25 @@ on_config("windows", function(target)
         return licenses
     end
 
+    -- A prebuilt archive has no license text, so switch the package back to its source URL.
+    local function use_source(package)
+        if not package:is_precompiled() then
+            return
+        end
+        if package.schemes_orderlist then
+            for _, scheme in ipairs(package:schemes_orderlist()) do
+                if not scheme:is_precompiled() then
+                    package:current_scheme_set(scheme)
+                    return
+                end
+            end
+        else
+            -- xmake 3.0 forgets to reset the version list, which would keep the archive's checksum.
+            package:fallback_build()
+            package._VERSIONS_LIST = nil
+        end
+    end
+
     local function package_licenses(package)
         local installed = package:installdir({ readonly = true })
         local licenses = installed and find_licenses(installed) or {}
@@ -50,10 +69,7 @@ on_config("windows", function(target)
         local cache = path.join(global.cachedir(), "embed-licenses", package:name(), package:version_str())
         licenses = find_licenses(cache)
         if #licenses == 0 then
-            -- A prebuilt archive has no license text, so switch back to the source URL. xmake 3.0 forgets to reset
-            -- the version list, which would keep the archive's checksum.
-            package:fallback_build()
-            package._VERSIONS_LIST = nil
+            use_source(package)
             local work = os.tmpfile() .. ".dir"
             download(package, { outputdir = work })
             local source = path.join(work, "source")
