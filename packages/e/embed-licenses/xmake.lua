@@ -7,7 +7,7 @@ set_license("0BSD")
 
 -- The files come from this repository itself, so there is nothing to download or verify. xmake keeps the installed
 -- rule until the version changes. The release workflow raises it.
-add_versions("0.2.1", "local")
+add_versions("0.2.2", "local")
 
 on_install("windows", function(package)
     local root = path.join(package:scriptdir(), "..", "..", "..")
