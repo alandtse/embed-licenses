@@ -23,6 +23,7 @@ on_config("windows", function(target)
             "*LICENSE*",
             "*LICENCE*",
             "COPYING*",
+            "COPYRIGHT*",
             "NOTICE*",
             "EXCEPTIONS*",
             "licenses/LICENSE*",
@@ -158,9 +159,10 @@ on_config("windows", function(target)
     -- xmake fails at random to create the object folder of a file directly in autogendir, so use a subfolder.
     local folder = path.join(target:autogendir(), "embed-licenses")
     local resource = path.join(folder, "notices-" .. hash.sha256(output):sub(1, 16) .. ".rc")
-    if not os.isfile(resource) then
+    local content = format('THIRD_PARTY_NOTICES RCDATA "%s"\n', (output:gsub("\\", "/")))
+    if not os.isfile(resource) or io.readfile(resource) ~= content then
         os.tryrm(path.join(folder, "*.rc"))
-        io.writefile(resource, format('THIRD_PARTY_NOTICES RCDATA "%s"\n', (output:gsub("\\", "/"))))
+        io.writefile(resource, content)
     end
     target:add("files", resource)
 end)

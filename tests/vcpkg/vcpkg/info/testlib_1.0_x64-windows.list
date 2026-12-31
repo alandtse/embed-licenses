@@ -1,0 +1,6 @@
+x64-windows/
+x64-windows/include/
+x64-windows/include/testlib.h
+x64-windows/share/
+x64-windows/share/testlib/
+x64-windows/share/testlib/vcpkg.spdx.json

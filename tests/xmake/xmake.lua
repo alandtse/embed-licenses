@@ -17,6 +17,7 @@ add_tests("embedded", {
         "Docs/reader/THIRD-PARTY-NOTICES.txt",
         "good: COPYING.txt",
         "good: LICENSE-other.txt",
+        "good-copyright: COPYRIGHT",
         "rapidcsv v8.92",
         "directxtk 24.2.0",
     },
