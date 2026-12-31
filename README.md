@@ -13,7 +13,7 @@ It does not check whether licenses are compatible with each other.
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(EmbedLicenses GIT_REPOSITORY https://github.com/alandtse/embed-licenses.git GIT_TAG v0.1.0)
+FetchContent_Declare(EmbedLicenses GIT_REPOSITORY https://github.com/alandtse/embed-licenses.git GIT_TAG v0.2.0)
 FetchContent_MakeAvailable(EmbedLicenses)
 
 target_embed_licenses(MyPlugin BUNDLED extern/* EXCLUDE catch2)
@@ -25,7 +25,7 @@ and vendored folders.
 ## xmake
 
 ```lua
-add_repositories("embed-licenses https://github.com/alandtse/embed-licenses.git v0.1.0")
+add_repositories("embed-licenses https://github.com/alandtse/embed-licenses.git v0.2.0")
 add_requires("embed-licenses")
 
 target("MyPlugin")
