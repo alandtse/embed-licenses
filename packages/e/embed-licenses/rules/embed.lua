@@ -1,10 +1,11 @@
--- Embeds the license notices of everything built into a target and writes them next to it for the download.
+-- Embeds the license notices of everything built into a target and writes them to a file for the download.
 --
 --   add_packages("embed-licenses")
 --   add_rules("@embed-licenses/embed", {bundled = {"lib/commonlibsse-ng"}, exclude = {"some-package"}})
 --
 -- The packages of the target and of its deps are included, with their own library dependencies. bundled lists
 -- submodules and vendored folders (patterns work). A package or folder without a license stops the build.
+-- output is relative to the target's folder and defaults to Docs/<target>/THIRD-PARTY-NOTICES.txt.
 --
 -- xmake packages rarely install their license text. The rule then downloads the package's pinned source once, using
 -- xmake's own checksum-verified download, and keeps the license files in xmake's global cache.
@@ -131,7 +132,9 @@ on_config("windows", function(target)
     end
 
     local text = table.concat(notices):gsub("\r", "")
-    local output = path.absolute(path.join(target:targetdir(), "THIRD-PARTY-NOTICES.txt"))
+    local output = target:extraconf("rules", "@embed-licenses/embed", "output")
+        or path.join("Docs", target:name(), "THIRD-PARTY-NOTICES.txt")
+    output = path.absolute(output, path.absolute(target:targetdir()))
     if not os.isfile(output) or io.readfile(output, { encoding = "binary" }) ~= text then
         io.writefile(output, text, { encoding = "binary" })
     end

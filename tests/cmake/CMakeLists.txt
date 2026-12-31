@@ -4,6 +4,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(VCPKG_INSTALLED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vcpkg")
 set(VCPKG_TARGET_TRIPLET x64-windows)
 
+enable_testing()
 add_subdirectory(../.. notices)
 add_executable(reader ../main.cpp)
 if(MISSING STREQUAL "folder")
@@ -12,10 +13,12 @@ elseif(MISSING STREQUAL "package")
     target_embed_licenses(reader)
 else()
     target_embed_licenses(reader BUNDLED ../bundled/goo* EXCLUDE testlib)
+    add_executable(custom ../main.cpp)
+    target_embed_licenses(custom BUNDLED ../bundled/goo* EXCLUDE testlib OUTPUT licenses/custom.txt)
+    add_test(NAME output COMMAND custom "${CMAKE_BINARY_DIR}/licenses/custom.txt" "fake 1.2.3 (MIT)")
 endif()
 
-enable_testing()
-add_test(NAME embedded COMMAND reader "${CMAKE_BINARY_DIR}/THIRD-PARTY-NOTICES.txt"
+add_test(NAME embedded COMMAND reader "${CMAKE_BINARY_DIR}/Docs/reader/THIRD-PARTY-NOTICES.txt"
     "fake 1.2.3 (MIT)" "good: COPYING.txt" "good: LICENSE-other.txt")
 foreach(missing folder package)
     add_test(NAME missing-${missing} COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_SOURCE_DIR}"

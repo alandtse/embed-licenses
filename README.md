@@ -20,7 +20,7 @@ target_embed_licenses(MyPlugin BUNDLED extern/* EXCLUDE catch2)
 ```
 
 Every installed vcpkg package is included. `EXCLUDE` the ones that don't end up in the plugin. `BUNDLED` lists submodules
-and vendored folders. The file goes to the build folder unless you pass `OUTPUT`.
+and vendored folders.
 
 ## xmake
 
@@ -34,7 +34,15 @@ target("MyPlugin")
 ```
 
 The packages of the target and its deps are included. xmake packages rarely keep their license text, so the first
-configure downloads the pinned source of those that don't and caches the license files. The file goes next to the plugin.
+configure downloads the pinned source of those that don't and caches the license files.
+
+## Where the file goes
+
+By default `Docs/<target>/THIRD-PARTY-NOTICES.txt`, in the build folder with CMake and next to the plugin with xmake. Copy
+the `Docs` folder into the download as it is: mods deploy into one shared `Data` folder, so a file at the top of the
+download would overwrite the one from another mod.
+
+To change it, pass `OUTPUT <file>` in CMake or `output = "<file>"` in xmake. A relative path starts from the same folder.
 
 ## Reading them
 
@@ -58,7 +66,7 @@ EmbedLicenses::AddMenuPage({ "Made by me.", "Source: https://github.com/me/my-pl
 
 ```
 cmake -S tests/cmake -B build/cmake && cmake --build build/cmake --config Release && ctest --test-dir build/cmake -C Release
-cd tests/xmake && xmake f -y -p windows -a x64 && xmake
+cd tests/xmake && xmake f -y -p windows -a x64 && xmake && xmake test
 ```
 
 xmake keeps the installed rule until the package version changes. After editing it, run `xmake require --uninstall embed-licenses`.
